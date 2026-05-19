@@ -1,0 +1,407 @@
+
+
+USE TutorEnrollmentDB;
+GO
+
+
+
+-- ============================================================================
+-- 1. CREATE LOOKUP TABLES (Normalization Level 1)
+-- ============================================================================
+
+-- Cities Table
+CREATE TABLE Cities (
+    city_id INT PRIMARY KEY IDENTITY(1,1),
+    city_name NVARCHAR(100) NOT NULL UNIQUE,
+    province NVARCHAR(100),
+    country NVARCHAR(100),
+    created_at DATETIME DEFAULT GETDATE()
+);
+
+INSERT INTO Cities (city_name, province, country) VALUES 
+    ('Lahore', 'Punjab', 'Pakistan'),
+    ('Karachi', 'Sindh', 'Pakistan'),
+    ('Islamabad', 'Federal Territory', 'Pakistan'),
+    ('Rawalpindi', 'Punjab', 'Pakistan'),
+    ('Multan', 'Punjab', 'Pakistan'),
+    ('Faisalabad', 'Punjab', 'Pakistan'),
+    ('Peshawar', 'KPK', 'Pakistan'),
+    ('Quetta', 'Balochistan', 'Pakistan'),
+    ('Hyderabad', 'Sindh', 'Pakistan'),
+    ('Gujranwala', 'Punjab', 'Pakistan');
+
+-- Institution Types Table
+CREATE TABLE InstitutionTypes (
+    institution_type_id INT PRIMARY KEY IDENTITY(1,1),
+    type_name NVARCHAR(50) NOT NULL UNIQUE,
+    description NVARCHAR(255),
+    created_at DATETIME DEFAULT GETDATE()
+);
+
+INSERT INTO InstitutionTypes (type_name, description) VALUES 
+    ('School', 'Primary or Secondary School'),
+    ('College', 'College or Intermediate Institution'),
+    ('University', 'University or Higher Education Institute'),
+    ('Academy', 'Specialized school or training institution');
+
+-- Teaching Modes Table
+CREATE TABLE TeachingModes (
+    teaching_mode_id INT PRIMARY KEY IDENTITY(1,1),
+    mode_name NVARCHAR(50) NOT NULL UNIQUE,
+    description NVARCHAR(255),
+    created_at DATETIME DEFAULT GETDATE()
+);
+
+INSERT INTO TeachingModes (mode_name, description) VALUES 
+    ('Remote', 'Online teaching via video call or chat'),
+    ('Physical', 'In-person classroom teaching'),
+    ('Both', 'Both online and in-person teaching available');
+
+-- Subjects Table
+CREATE TABLE Subjects (
+    subject_id INT PRIMARY KEY IDENTITY(1,1),
+    subject_name NVARCHAR(100) NOT NULL UNIQUE,
+    category NVARCHAR(50),
+    created_at DATETIME DEFAULT GETDATE()
+);
+
+INSERT INTO Subjects (subject_name, category) VALUES 
+    ('Mathematics', 'Science'),
+    ('Physics', 'Science'),
+    ('Chemistry', 'Science'),
+    ('Biology', 'Science'),
+    ('English', 'Languages'),
+    ('Urdu', 'Languages'),
+    ('Islamic Studies', 'Religious Studies'),
+    ('Computer Science', 'Technology'),
+    ('History', 'Social Studies'),
+    ('Geography', 'Social Studies'),
+    ('Economics', 'Social Studies'),
+    ('Business Studies', 'Social Studies');
+
+-- Qualifications Table
+CREATE TABLE Qualifications (
+    qualification_id INT PRIMARY KEY IDENTITY(1,1),
+    qualification_name NVARCHAR(150) NOT NULL UNIQUE,
+    qualification_level NVARCHAR(50),
+    field_of_study NVARCHAR(100),
+    created_at DATETIME DEFAULT GETDATE()
+);
+
+INSERT INTO Qualifications (qualification_name, qualification_level, field_of_study) VALUES 
+    -- Mathematics
+    ('BS Mathematics', 'Bachelors', 'Mathematics'),
+    ('MPhil Mathematics', 'Masters', 'Mathematics'),
+    ('PhD Mathematics', 'Doctorate', 'Mathematics'),
+    
+    -- Physics
+    ('BS Physics', 'Bachelors', 'Physics'),
+    ('MPhil Physics', 'Masters', 'Physics'),
+    ('PhD Physics', 'Doctorate', 'Physics'),
+    
+    -- Chemistry
+    ('BS Chemistry', 'Bachelors', 'Chemistry'),
+    ('BS Applied Chemistry', 'Bachelors', 'Chemistry'),
+    ('MPhil Chemistry', 'Masters', 'Chemistry'),
+    ('MPhil Biochemistry', 'Masters', 'Biochemistry'),
+    ('PhD Chemistry', 'Doctorate', 'Chemistry'),
+    
+    -- Biology
+    ('BS Biology', 'Bachelors', 'Biology'),
+    ('BS Botany', 'Bachelors', 'Botany'),
+    ('BS Zoology', 'Bachelors', 'Zoology'),
+    ('MPhil Biology', 'Masters', 'Biology'),
+    ('MPhil Molecular Biology', 'Masters', 'Molecular Biology'),
+    ('PhD Biological Sciences', 'Doctorate', 'Biology'),
+    
+    -- English & Urdu
+    ('BS English (Literature & Linguistics)', 'Bachelors', 'English'),
+    ('MPhil English Literature/Linguistics', 'Masters', 'English'),
+    ('PhD English', 'Doctorate', 'English'),
+    ('BS Urdu', 'Bachelors', 'Urdu'),
+    ('MPhil Urdu', 'Masters', 'Urdu'),
+    ('PhD Urdu', 'Doctorate', 'Urdu'),
+    
+    -- Islamic Studies
+    ('BS Islamic Studies', 'Bachelors', 'Islamic Studies'),
+    ('MPhil Islamic Studies', 'Masters', 'Islamic Studies'),
+    ('PhD Islamic Studies', 'Doctorate', 'Islamic Studies'),
+    
+    -- Computer Science & IT
+    ('BS Computer Science', 'Bachelors', 'Computer Science'),
+    ('BS Software Engineering', 'Bachelors', 'Software Engineering'),
+    ('BS Information Technology', 'Bachelors', 'IT'),
+    ('MS Computer Science', 'Masters', 'Computer Science'),
+    ('PhD Computer Science', 'Doctorate', 'Computer Science'),
+    
+    -- Humanities & Social Sciences
+    ('BS History', 'Bachelors', 'History'),
+    ('MPhil History', 'Masters', 'History'),
+    ('PhD History', 'Doctorate', 'History'),
+    ('BS Geography', 'Bachelors', 'Geography'),
+    ('MPhil Geography', 'Masters', 'Geography'),
+    ('PhD Geography', 'Doctorate', 'Geography'),
+    ('BS Economics', 'Bachelors', 'Economics'),
+    ('BS Economics & Finance', 'Bachelors', 'Economics'),
+    ('MPhil Economics', 'Masters', 'Economics'),
+    ('PhD Economics', 'Doctorate', 'Economics'),
+    
+    -- Business Studies
+    ('BBA', 'Bachelors', 'Business Administration'),
+    ('BS Accounting & Finance', 'Bachelors', 'Accounting & Finance'),
+    ('MBA', 'Masters', 'Business Administration'),
+    ('MPhil Management Sciences', 'Masters', 'Management Sciences'),
+    ('PhD Business Administration', 'Doctorate', 'Business Administration');
+
+-- ============================================================================
+-- 2. CREATE MAIN ENTITY TABLES
+-- ============================================================================
+
+-- Admins Table (Simple - no sessions)
+CREATE TABLE Admins (
+    admin_id INT PRIMARY KEY IDENTITY(1,1),
+    username NVARCHAR(50) NOT NULL UNIQUE,
+    password NVARCHAR(255) NOT NULL,
+    email NVARCHAR(100),
+    full_name NVARCHAR(100),
+    is_active BIT DEFAULT 1,
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE()
+);
+
+-- Insert Default Admin
+INSERT INTO Admins (username, password, email, full_name) 
+VALUES ('admin', 'admin', 'admin@tutorplatform.com', 'System Administrator');
+
+-- Main Tutors Table (Normalized)
+CREATE TABLE Tutors (
+    tutor_id INT PRIMARY KEY IDENTITY(1,1),
+    
+    -- Login Credentials
+    username NVARCHAR(50) NOT NULL UNIQUE,
+    password NVARCHAR(255) NOT NULL,
+    
+    -- Personal Information
+    first_name NVARCHAR(100) NOT NULL,
+    last_name NVARCHAR(100) NOT NULL,
+    email NVARCHAR(100) NOT NULL UNIQUE,
+    phone NVARCHAR(15) NOT NULL,
+    
+    -- Foreign Keys (Normalized)
+    city_id INT NOT NULL,
+    highest_qualification_id INT NOT NULL,
+    institution_type_id INT NOT NULL,
+    teaching_mode_id INT NOT NULL,
+    
+    -- Experience
+    years_of_experience INT NOT NULL,
+    
+    -- CNIC
+    cnic_number NVARCHAR(20) NOT NULL UNIQUE,
+    
+    -- Rates
+    hourly_rate_pkr DECIMAL(10, 2) NOT NULL,
+    
+    -- Bio
+    bio NVARCHAR(MAX),
+    
+    -- Teaching Institution
+    teaching_institution_name NVARCHAR(150),
+    
+    -- Status
+    is_active BIT DEFAULT 1,
+    registration_date DATETIME DEFAULT GETDATE(),
+    
+    -- Timestamps
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    
+    -- Foreign Key Constraints
+    CONSTRAINT FK_Tutors_Cities FOREIGN KEY (city_id) REFERENCES Cities(city_id),
+    CONSTRAINT FK_Tutors_Qualifications FOREIGN KEY (highest_qualification_id) REFERENCES Qualifications(qualification_id),
+    CONSTRAINT FK_Tutors_InstitutionTypes FOREIGN KEY (institution_type_id) REFERENCES InstitutionTypes(institution_type_id),
+    CONSTRAINT FK_Tutors_TeachingModes FOREIGN KEY (teaching_mode_id) REFERENCES TeachingModes(teaching_mode_id)
+);
+
+-- ============================================================================
+-- 3. CREATE JUNCTION/BRIDGE TABLES (Many-to-Many)
+-- ============================================================================
+
+-- TutorSubjects Table (Many-to-Many)
+CREATE TABLE TutorSubjects (
+    tutor_subject_id INT PRIMARY KEY IDENTITY(1,1),
+    tutor_id INT NOT NULL,
+    subject_id INT NOT NULL,
+    expertise_level NVARCHAR(50), -- 'Beginner', 'Intermediate', 'Advanced', 'Expert'
+    added_date DATETIME DEFAULT GETDATE(),
+    
+    CONSTRAINT UQ_TutorSubjects UNIQUE (tutor_id, subject_id),
+    CONSTRAINT FK_TutorSubjects_Tutors FOREIGN KEY (tutor_id) REFERENCES Tutors(tutor_id) ON DELETE CASCADE,
+    CONSTRAINT FK_TutorSubjects_Subjects FOREIGN KEY (subject_id) REFERENCES Subjects(subject_id)
+);
+
+-- TutorDocuments Table (File Management)
+CREATE TABLE TutorDocuments (
+    document_id INT PRIMARY KEY IDENTITY(1,1),
+    tutor_id INT NOT NULL,
+    
+    -- Document Information
+    document_type NVARCHAR(50) NOT NULL, -- 'DegreeCertificate', 'CNIC', 'ProfilePicture'
+    document_title NVARCHAR(150),
+    file_path NVARCHAR(500) NOT NULL,
+    file_size_kb INT,
+    file_extension NVARCHAR(10),
+    
+    -- Timestamps
+    uploaded_date DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    
+    -- Foreign Key Constraints
+    CONSTRAINT FK_TutorDocuments_Tutors FOREIGN KEY (tutor_id) REFERENCES Tutors(tutor_id) ON DELETE CASCADE
+);
+
+-- TutorAvailability Table (Schedule)
+CREATE TABLE TutorAvailability (
+    availability_id INT PRIMARY KEY IDENTITY(1,1),
+    tutor_id INT NOT NULL,
+    
+    -- Day and Time
+    day_of_week NVARCHAR(20) NOT NULL, -- 'Monday', 'Tuesday', etc.
+    start_time TIME,
+    end_time TIME,
+    
+    -- Status
+    is_available BIT DEFAULT 1,
+    
+    -- Notes
+    notes NVARCHAR(255),
+    
+    -- Timestamps
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    
+    -- Foreign Key Constraints
+    CONSTRAINT FK_TutorAvailability_Tutors FOREIGN KEY (tutor_id) REFERENCES Tutors(tutor_id) ON DELETE CASCADE
+);
+
+-- ============================================================================
+-- 4. CREATE INDEXES FOR PERFORMANCE
+-- ============================================================================
+
+-- Tutors Indexes
+CREATE INDEX idx_tutors_username ON Tutors(username);
+CREATE INDEX idx_tutors_email ON Tutors(email);
+CREATE INDEX idx_tutors_cnic ON Tutors(cnic_number);
+CREATE INDEX idx_tutors_is_active ON Tutors(is_active);
+CREATE INDEX idx_tutors_city_id ON Tutors(city_id);
+CREATE INDEX idx_tutors_hourly_rate ON Tutors(hourly_rate_pkr);
+CREATE INDEX idx_tutors_created_at ON Tutors(created_at);
+
+-- TutorSubjects Indexes
+CREATE INDEX idx_tutorsubjects_tutor_id ON TutorSubjects(tutor_id);
+CREATE INDEX idx_tutorsubjects_subject_id ON TutorSubjects(subject_id);
+
+-- TutorDocuments Indexes
+CREATE INDEX idx_tutordocuments_tutor_id ON TutorDocuments(tutor_id);
+CREATE INDEX idx_tutordocuments_type ON TutorDocuments(document_type);
+
+-- TutorAvailability Indexes
+CREATE INDEX idx_tutoravailability_tutor_id ON TutorAvailability(tutor_id);
+CREATE INDEX idx_tutoravailability_day ON TutorAvailability(day_of_week);
+
+-- Lookup Tables Indexes
+CREATE INDEX idx_cities_name ON Cities(city_name);
+CREATE INDEX idx_subjects_name ON Subjects(subject_name);
+CREATE INDEX idx_subjects_category ON Subjects(category);
+
+-- ============================================================================
+-- 5. CREATE VIEWS FOR COMMON QUERIES
+-- ============================================================================
+
+-- View: Get Tutors with Full Details
+CREATE VIEW vw_TutorFullDetails AS
+SELECT 
+    t.tutor_id,
+    t.username,
+    t.first_name,
+    t.last_name,
+    CONCAT(t.first_name, ' ', t.last_name) AS full_name,
+    t.email,
+    t.phone,
+    c.city_name,
+    c.province,
+    q.qualification_name,
+    t.years_of_experience,
+    t.cnic_number,
+    t.hourly_rate_pkr,
+    t.bio,
+    t.teaching_institution_name,
+    it.type_name AS institution_type,
+    tm.mode_name AS teaching_mode,
+    t.is_active,
+    t.created_at
+FROM Tutors t
+INNER JOIN Cities c ON t.city_id = c.city_id
+INNER JOIN Qualifications q ON t.highest_qualification_id = q.qualification_id
+INNER JOIN InstitutionTypes it ON t.institution_type_id = it.institution_type_id
+INNER JOIN TeachingModes tm ON t.teaching_mode_id = tm.teaching_mode_id;
+
+-- View: Get Tutors with Their Subjects
+CREATE VIEW vw_TutorWithSubjects AS
+SELECT 
+    t.tutor_id,
+    CONCAT(t.first_name, ' ', t.last_name) AS tutor_name,
+    t.email,
+    s.subject_name,
+    ts.expertise_level,
+    c.city_name,
+    t.hourly_rate_pkr,
+    t.is_active
+FROM Tutors t
+INNER JOIN TutorSubjects ts ON t.tutor_id = ts.tutor_id
+INNER JOIN Subjects s ON ts.subject_id = s.subject_id
+INNER JOIN Cities c ON t.city_id = c.city_id;
+
+-- View: Get Active Tutors with Subject Count
+CREATE VIEW vw_ActiveTutorsWithSubjectCount AS
+SELECT 
+    t.tutor_id,
+    t.username,
+    CONCAT(t.first_name, ' ', t.last_name) AS full_name,
+    t.email,
+    c.city_name,
+    COUNT(ts.subject_id) AS num_subjects,
+    t.hourly_rate_pkr,
+    t.is_active
+FROM Tutors t
+LEFT JOIN TutorSubjects ts ON t.tutor_id = ts.tutor_id
+INNER JOIN Cities c ON t.city_id = c.city_id
+WHERE t.is_active = 1
+GROUP BY t.tutor_id, t.username, t.first_name, t.last_name, t.email, 
+         c.city_name, t.hourly_rate_pkr, t.is_active;
+
+-- View: Get Dashboard Statistics
+CREATE VIEW vw_DashboardStatistics AS
+SELECT 
+    (SELECT COUNT(*) FROM Tutors) AS total_tutors,
+    (SELECT COUNT(*) FROM Tutors WHERE is_active = 1) AS active_tutors,
+    (SELECT COUNT(*) FROM Tutors WHERE is_active = 0) AS inactive_tutors,
+    (SELECT COUNT(*) FROM Tutors WHERE CAST(created_at AS DATE) = CAST(GETDATE() AS DATE)) AS registered_today,
+    (SELECT AVG(CAST(hourly_rate_pkr AS FLOAT)) FROM Tutors) AS avg_hourly_rate,
+    (SELECT COUNT(DISTINCT city_id) FROM Tutors) AS num_cities;
+
+-- ============================================================================
+-- 6. DATA INTEGRITY CONSTRAINTS
+-- ============================================================================
+
+ALTER TABLE Tutors ADD CONSTRAINT CK_Tutors_ExperienceYears 
+    CHECK (years_of_experience >= 0 AND years_of_experience <= 50);
+
+ALTER TABLE Tutors ADD CONSTRAINT CK_Tutors_HourlyRate 
+    CHECK (hourly_rate_pkr > 0);
+
+ALTER TABLE TutorAvailability ADD CONSTRAINT CK_TutorAvailability_Times 
+    CHECK (start_time < end_time);
+
+ALTER TABLE TutorDocuments ADD CONSTRAINT CK_TutorDocuments_FileSize 
+    CHECK (file_size_kb > 0 AND file_size_kb <= 5120); -- Max 5MB
